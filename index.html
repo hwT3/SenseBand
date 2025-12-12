@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SenseBand - أسوارة ذكية للصم</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: white;
+            padding: 20px;
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        h1 {
+            text-align: center;
+            color: #FF7300;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(255, 115, 0, 0.6);
+        }
+        
+        .subtitle { text-align: center; color: #aaa; margin-bottom: 30px; }
+        
+        .main-content {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .left-panel, .right-panel {
+            flex: 1;
+            min-width: 350px;
+            max-width: 500px;
+        }
+        
+        .section-title {
+            color: #FF7300;
+            font-size: 1.3rem;
+            margin: 20px 0 15px;
+        }
+        
+        /* Microphone Button */
+        .mic-container {
+            text-align: center;
+            padding: 30px;
+            background: rgba(255, 115, 0, 0.1);
+            border: 2px dashed #FF7300;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+        
+        #mic-btn {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(145deg, #FF7300, #FF9500);
+            color: white;
+            font-size: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 25px rgba(255, 115, 0, 0.5);
+            transition: all 0.3s;
+        }
+        
+        #mic-btn:hover { transform: scale(1.05); }
+        
+        #mic-btn.recording {
+            background: linear-gradient(145deg, #cc0000, #ff0000);
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 5px 25px rgba(255, 0, 0, 0.5); }
+            50% { transform: scale(1.1); box-shadow: 0 5px 40px rgba(255, 0, 0, 0.8); }
+        }
+        
+        #status { margin-top: 15px; font-size: 18px; color: #aaa; }
+        
+        /* Speaker Info */
+        .speaker-info {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+        }
+        
+        .speaker-name {
+            color: #4CAF50;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .direction-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 20px;
+        }
+        
+        .direction-arrow {
+            font-size: 30px;
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        /* Examples */
+        .examples {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .example-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(145deg, #2d2d44, #1a1a2e);
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            border: 2px solid #444;
+            transition: all 0.3s;
+        }
+        
+        .example-btn:hover { border-color: #FF7300; transform: translateY(-2px); }
+        .example-btn.danger { border-color: #ff4444; }
+        
+        /* Sound Categories */
+        .sound-categories {
+            margin: 20px 0;
+        }
+        
+        .category-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            padding: 5px;
+        }
+        
+        .category-tab {
+            flex: 1;
+            padding: 12px 8px;
+            border: none;
+            border-radius: 12px;
+            background: transparent;
+            color: #888;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .category-tab:hover {
+            color: white;
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .category-tab.active {
+            background: white;
+            color: #1a1a2e;
+        }
+        
+        .category-tab.active.danger-tab {
+            background: #ff4444;
+            color: white;
+        }
+        
+        .category-tab.active.env-tab {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .category-tab.active.daily-tab {
+            background: #2196F3;
+            color: white;
+        }
+        
+        .category-icon {
+            font-size: 24px;
+            filter: grayscale(100%) brightness(1.5);
+        }
+        
+        .category-tab.active .category-icon {
+            filter: none;
+        }
+        
+        .sound-grid {
+            display: none;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        
+        .sound-grid.active {
+            display: grid;
+        }
+        
+        .sound-item {
+            padding: 15px 10px;
+            border-radius: 15px;
+            background: linear-gradient(145deg, #2d2d44, #1a1a2e);
+            border: 2px solid #333;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .sound-item:hover {
+            transform: translateY(-3px);
+            border-color: #666;
+        }
+        
+        .sound-item.danger-item:hover {
+            border-color: #ff4444;
+            box-shadow: 0 5px 20px rgba(255, 68, 68, 0.3);
+        }
+        
+        .sound-item.env-item:hover {
+            border-color: #4CAF50;
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.3);
+        }
+        
+        .sound-item.daily-item:hover {
+            border-color: #2196F3;
+            box-shadow: 0 5px 20px rgba(33, 150, 243, 0.3);
+        }
+        
+        .sound-item-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+            filter: grayscale(100%) brightness(1.8);
+            display: block;
+        }
+        
+        .sound-item:hover .sound-item-icon {
+            filter: none;
+        }
+        
+        .sound-item-label {
+            font-size: 12px;
+            color: #aaa;
+            font-weight: bold;
+        }
+        
+        .sound-item:hover .sound-item-label {
+            color: white;
+        }
+        
+        /* Text Input */
+        .text-input-container { display: flex; gap: 10px; }
+        
+        #text-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #FF7300;
+            border-radius: 15px;
+            background: #2d2d44;
+            color: white;
+            font-size: 16px;
+            direction: rtl;
+        }
+        
+        #send-btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(145deg, #FF7300, #FF9500);
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        /* Speakers List */
+        .speakers-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            border: 2px solid #444;
+        }
+        
+        .speakers-list {
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        
+        .speaker-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 5px 0;
+            background: #2d2d44;
+            border-radius: 10px;
+        }
+        
+        .speaker-item button {
+            background: #ff4444;
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .add-speaker {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .add-speaker input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #FF7300;
+            border-radius: 10px;
+            background: #2d2d44;
+            color: white;
+        }
+        
+        .add-speaker button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(145deg, #4CAF50, #45a049);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .add-speaker button:hover {
+            transform: scale(1.05);
+        }
+        
+        /* Watch Display */
+        .watch-frame {
+            width: 320px;
+            height: 320px;
+            background: linear-gradient(145deg, #2d2d44, #1a1a2e);
+            border-radius: 50%;
+            margin: 20px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 60px rgba(255, 115, 0, 0.4);
+            border: 6px solid #FF7300;
+            position: relative;
+        }
+        
+        .watch-frame.danger {
+            border-color: #ff0000;
+            box-shadow: 0 0 60px rgba(255, 0, 0, 0.6);
+        }
+        
+        .watch-frame.danger .watch-screen {
+            background: linear-gradient(145deg, #ff4444, #cc0000);
+        }
+        
+        /* Direction Arrow on Watch */
+        .watch-direction {
+            position: absolute;
+            font-size: 40px;
+            color: #FF7300;
+            filter: drop-shadow(0 0 10px rgba(255, 115, 0, 0.8));
+        }
+        
+        .watch-direction.left { left: -60px; top: 50%; transform: translateY(-50%); }
+        .watch-direction.right { right: -60px; top: 50%; transform: translateY(-50%); }
+        .watch-direction.front { top: -50px; left: 50%; transform: translateX(-50%); }
+        .watch-direction.back { bottom: -50px; left: 50%; transform: translateX(-50%); }
+        
+        /* Sound Waves Animation */
+        .sound-waves {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .sound-waves.left { left: -80px; top: 50%; transform: translateY(-50%); }
+        .sound-waves.right { right: -80px; top: 50%; transform: translateY(-50%); }
+        .sound-waves.front { top: -70px; left: 50%; transform: translateX(-50%); }
+        .sound-waves.back { bottom: -70px; left: 50%; transform: translateX(-50%); }
+        
+        .wave-ring {
+            position: absolute;
+            border: 3px solid #FF7300;
+            border-radius: 50%;
+            animation: waveExpand 1.5s infinite ease-out;
+            opacity: 0;
+        }
+        
+        .wave-ring:nth-child(1) { animation-delay: 0s; }
+        .wave-ring:nth-child(2) { animation-delay: 0.3s; }
+        .wave-ring:nth-child(3) { animation-delay: 0.6s; }
+        .wave-ring:nth-child(4) { animation-delay: 0.9s; }
+        
+        @keyframes waveExpand {
+            0% {
+                width: 10px;
+                height: 10px;
+                opacity: 1;
+                border-width: 4px;
+            }
+            100% {
+                width: 80px;
+                height: 80px;
+                opacity: 0;
+                border-width: 1px;
+            }
+        }
+        
+        /* Danger waves - faster and red */
+        .sound-waves.danger .wave-ring {
+            border-color: #ff4444;
+            animation-duration: 0.8s;
+        }
+        
+        /* Environment waves - slower and green */
+        .sound-waves.env .wave-ring {
+            border-color: #4CAF50;
+            animation-duration: 2s;
+        }
+        
+        /* Daily waves - blue */
+        .sound-waves.daily .wave-ring {
+            border-color: #2196F3;
+            animation-duration: 1.2s;
+        }
+        
+        /* Direction indicator dot */
+        .direction-dot {
+            width: 15px;
+            height: 15px;
+            background: #FF7300;
+            border-radius: 50%;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 0 20px rgba(255, 115, 0, 0.8);
+            animation: dotPulse 0.5s infinite;
+        }
+        
+        .sound-waves.danger .direction-dot {
+            background: #ff4444;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
+        }
+        
+        .sound-waves.env .direction-dot {
+            background: #4CAF50;
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.8);
+        }
+        
+        .sound-waves.daily .direction-dot {
+            background: #2196F3;
+            box-shadow: 0 0 20px rgba(33, 150, 243, 0.8);
+        }
+        
+        @keyframes dotPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+        
+        .watch-screen {
+            width: 270px;
+            height: 270px;
+            background: #000;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 15px;
+            position: relative;
+        }
+        
+        .watch-time { position: absolute; top: 15px; color: #888; font-size: 12px; }
+        .watch-speaker { position: absolute; top: 35px; color: #4CAF50; font-size: 11px; font-weight: bold; }
+        .watch-icon { font-size: 40px; margin-bottom: 5px; }
+        .watch-text { font-size: 16px; color: white; max-width: 200px; word-wrap: break-word; line-height: 1.4; }
+        .watch-label { color: #FF7300; font-size: 12px; font-weight: bold; margin-top: 5px; }
+        .watch-direction-text { position: absolute; bottom: 15px; color: #FF7300; font-size: 11px; }
+        
+        /* Vibration */
+        .vibration-bar { display: flex; justify-content: center; gap: 8px; margin: 20px 0; }
+        
+        .vib-dot {
+            width: 18px;
+            height: 18px;
+            background: #FF7300;
+            border-radius: 50%;
+            transition: all 0.05s;
+        }
+        
+        .vib-dot.off { background: #333; animation: none; transform: scale(1); }
+        
+        /* Haptic Simulator Container */
+        .haptic-simulator {
+            background: linear-gradient(145deg, #1a1a2e, #0d0d1a);
+            border: 3px solid #333;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 15px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .haptic-simulator::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #FF7300, transparent);
+            animation: scanline 2s infinite;
+        }
+        
+        @keyframes scanline {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+        
+        .haptic-title {
+            text-align: center;
+            color: #FF7300;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        /* Waveform Display */
+        .waveform-container {
+            height: 80px;
+            background: #0a0a15;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #333;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .waveform-bar {
+            width: 4px;
+            background: #FF7300;
+            border-radius: 2px;
+            transition: height 0.05s ease-out;
+            box-shadow: 0 0 10px currentColor;
+        }
+        
+        .waveform-container.danger .waveform-bar { background: #ff4444; }
+        .waveform-container.env .waveform-bar { background: #4CAF50; }
+        .waveform-container.daily .waveform-bar { background: #2196F3; }
+        .waveform-container.speech .waveform-bar { background: #FF7300; }
+        
+        /* Intensity Meter */
+        .intensity-meter {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .intensity-label {
+            color: #888;
+            font-size: 12px;
+            width: 60px;
+        }
+        
+        .intensity-bar-container {
+            flex: 1;
+            height: 20px;
+            background: #0a0a15;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+        
+        .intensity-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #FFEB3B, #ff4444);
+            border-radius: 10px;
+            transition: width 0.1s;
+            box-shadow: 0 0 20px rgba(255, 115, 0, 0.5);
+        }
+        
+        .intensity-value {
+            color: #FF7300;
+            font-size: 14px;
+            font-weight: bold;
+            width: 50px;
+            text-align: right;
+        }
+        
+        /* Pattern Info */
+        .pattern-info-box {
+            display: flex;
+            gap: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .pattern-icon {
+            font-size: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 115, 0, 0.2);
+            border-radius: 15px;
+            animation: iconPulse 1s infinite;
+        }
+        
+        @keyframes iconPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .pattern-details {
+            flex: 1;
+        }
+        
+        .pattern-name {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .pattern-desc {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 8px;
+        }
+        
+        .pattern-signature {
+            font-size: 11px;
+            color: #666;
+            font-family: monospace;
+            background: #0a0a15;
+            padding: 5px 10px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+        
+        /* Motor indicators */
+        .motor-display {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #333;
+        }
+        
+        .motor {
+            text-align: center;
+        }
+        
+        .motor-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #222;
+            border: 3px solid #444;
+            margin: 0 auto 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.1s;
+        }
+        
+        .motor-circle.active {
+            background: #FF7300;
+            border-color: #FF7300;
+            box-shadow: 0 0 20px rgba(255, 115, 0, 0.8);
+            animation: motorSpin 0.2s infinite linear;
+        }
+        
+        @keyframes motorSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .motor-label {
+            font-size: 10px;
+            color: #888;
+        }
+        
+        .motor-power {
+            font-size: 12px;
+            color: #FF7300;
+            font-weight: bold;
+        }
+        
+        .vib-text { text-align: center; color: #aaa; }
+        
+        /* Text Display */
+        .text-display {
+            font-size: 20px;
+            text-align: center;
+            padding: 20px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 15px;
+            border: 2px solid #FF7300;
+            margin-top: 20px;
+            min-height: 80px;
+        }
+        
+        .text-display .speaker-tag {
+            color: #4CAF50;
+            font-size: 14px;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .text-display .direction-tag {
+            color: #FF7300;
+            font-size: 14px;
+            display: block;
+            margin-top: 5px;
+        }
+        
+        #clear-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 15px;
+            background: #333;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        #clear-btn:hover { background: #444; }
+        
+        .footer { text-align: center; color: #666; padding: 30px; margin-top: 30px; }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal.show { display: flex; }
+        
+        .modal-content {
+            background: #1a1a2e;
+            padding: 30px;
+            border-radius: 20px;
+            border: 3px solid #FF7300;
+            text-align: center;
+            max-width: 400px;
+        }
+        
+        .modal-content h2 { color: #FF7300; margin-bottom: 20px; }
+        
+        .modal-content input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #FF7300;
+            border-radius: 10px;
+            background: #2d2d44;
+            color: white;
+            font-size: 18px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .modal-buttons { display: flex; gap: 10px; justify-content: center; }
+        
+        .modal-buttons button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .modal-buttons .save-btn { background: #4CAF50; color: white; }
+        .modal-buttons .skip-btn { background: #666; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⌚ SenseBand</h1>
+        <p class="subtitle">تكلم وسيظهر كلامك على الساعة مع اتجاه الصوت واسم المتحدث!</p>
+        
+        <div class="main-content">
+            <div class="left-panel">
+                <h3 class="section-title">🎤 اضغط وتكلم</h3>
+                <div class="mic-container">
+                    <button id="mic-btn">🎤</button>
+                    <p id="status">اضغط للتحدث</p>
+                    
+                    <div class="speaker-info" id="speaker-info" style="display: none;">
+                        <div class="direction-indicator">
+                            <span class="direction-arrow" id="direction-arrow">➡️</span>
+                            <span id="direction-text">يمين</span>
+                        </div>
+                        <span class="speaker-name" id="current-speaker">المتحدث: مجهول</span>
+                    </div>
+                </div>
+                
+                <h3 class="section-title">🔊 تصنيفات الأصوات</h3>
+                <div class="sound-categories">
+                    <!-- Category Tabs -->
+                    <div class="category-tabs">
+                        <button class="category-tab danger-tab active" onclick="showCategory('danger')">
+                            <span class="category-icon">⚠️</span>
+                            <span>خطر</span>
+                        </button>
+                        <button class="category-tab env-tab" onclick="showCategory('environment')">
+                            <span class="category-icon">🌳</span>
+                            <span>بيئية</span>
+                        </button>
+                        <button class="category-tab daily-tab" onclick="showCategory('daily')">
+                            <span class="category-icon">🏠</span>
+                            <span>يومية</span>
+                        </button>
+                    </div>
+                    
+                    <!-- Danger Sounds -->
+                    <div class="sound-grid active" id="danger-sounds">
+                        <div class="sound-item danger-item" onclick="triggerSound('danger', 'إنذار حريق!', '🔥')">
+                            <span class="sound-item-icon">🔥</span>
+                            <span class="sound-item-label">حريق</span>
+                        </div>
+                        <div class="sound-item danger-item" onclick="triggerSound('danger', 'صفارة إسعاف!', '🚑')">
+                            <span class="sound-item-icon">🚑</span>
+                            <span class="sound-item-label">إسعاف</span>
+                        </div>
+                        <div class="sound-item danger-item" onclick="triggerSound('danger', 'صفارة شرطة!', '🚔')">
+                            <span class="sound-item-icon">🚔</span>
+                            <span class="sound-item-label">شرطة</span>
+                        </div>
+                        <div class="sound-item danger-item" onclick="triggerSound('danger', 'صوت انفجار!', '💥')">
+                            <span class="sound-item-icon">💥</span>
+                            <span class="sound-item-label">انفجار</span>
+                        </div>
+                        <div class="sound-item danger-item" onclick="triggerSound('danger', 'صراخ استغاثة!', '😱')">
+                            <span class="sound-item-icon">😱</span>
+                            <span class="sound-item-label">صراخ</span>
+                        </div>
+                        <div class="sound-item danger-item" onclick="triggerSound('danger', 'إنذار سرقة!', '🚨')">
+                            <span class="sound-item-icon">🚨</span>
+                            <span class="sound-item-label">إنذار</span>
+                        </div>
+                        <div class="sound-item danger-item" onclick="triggerSound('danger', 'تحطم زجاج!', '💔')">
+                            <span class="sound-item-icon">🪟</span>
+                            <span class="sound-item-label">زجاج</span>
+                        </div>
+                        <div class="sound-item danger-item" onclick="triggerSound('danger', 'صوت رصاص!', '🔫')">
+                            <span class="sound-item-icon">🔫</span>
+                            <span class="sound-item-label">رصاص</span>
+                        </div>
+                        <div class="sound-item danger-item" onclick="triggerSound('danger', 'كلب ينبح بشراسة!', '🐕')">
+                            <span class="sound-item-icon">🐕</span>
+                            <span class="sound-item-label">كلب</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Environment Sounds -->
+                    <div class="sound-grid" id="environment-sounds">
+                        <div class="sound-item env-item" onclick="triggerSound('env', 'صوت مطر', '🌧️')">
+                            <span class="sound-item-icon">🌧️</span>
+                            <span class="sound-item-label">مطر</span>
+                        </div>
+                        <div class="sound-item env-item" onclick="triggerSound('env', 'صوت رعد', '⛈️')">
+                            <span class="sound-item-icon">⛈️</span>
+                            <span class="sound-item-label">رعد</span>
+                        </div>
+                        <div class="sound-item env-item" onclick="triggerSound('env', 'رياح قوية', '💨')">
+                            <span class="sound-item-icon">💨</span>
+                            <span class="sound-item-label">رياح</span>
+                        </div>
+                        <div class="sound-item env-item" onclick="triggerSound('env', 'زقزقة عصافير', '🐦')">
+                            <span class="sound-item-icon">🐦</span>
+                            <span class="sound-item-label">عصافير</span>
+                        </div>
+                        <div class="sound-item env-item" onclick="triggerSound('env', 'صوت بحر وأمواج', '🌊')">
+                            <span class="sound-item-icon">🌊</span>
+                            <span class="sound-item-label">أمواج</span>
+                        </div>
+                        <div class="sound-item env-item" onclick="triggerSound('env', 'حفيف أشجار', '🌲')">
+                            <span class="sound-item-icon">🌲</span>
+                            <span class="sound-item-label">أشجار</span>
+                        </div>
+                        <div class="sound-item env-item" onclick="triggerSound('env', 'صوت حشرات', '🦗')">
+                            <span class="sound-item-icon">🦗</span>
+                            <span class="sound-item-label">حشرات</span>
+                        </div>
+                        <div class="sound-item env-item" onclick="triggerSound('env', 'ضفادع تنقنق', '🐸')">
+                            <span class="sound-item-icon">🐸</span>
+                            <span class="sound-item-label">ضفادع</span>
+                        </div>
+                        <div class="sound-item env-item" onclick="triggerSound('env', 'صوت ماء جاري', '💧')">
+                            <span class="sound-item-icon">💧</span>
+                            <span class="sound-item-label">ماء</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Daily Sounds -->
+                    <div class="sound-grid" id="daily-sounds">
+                        <div class="sound-item daily-item" onclick="triggerSound('daily', 'جرس الباب', '🚪')">
+                            <span class="sound-item-icon">🚪</span>
+                            <span class="sound-item-label">باب</span>
+                        </div>
+                        <div class="sound-item daily-item" onclick="triggerSound('daily', 'رنين هاتف', '📱')">
+                            <span class="sound-item-icon">📱</span>
+                            <span class="sound-item-label">هاتف</span>
+                        </div>
+                        <div class="sound-item daily-item" onclick="triggerSound('daily', 'منبه ساعة', '⏰')">
+                            <span class="sound-item-icon">⏰</span>
+                            <span class="sound-item-label">منبه</span>
+                        </div>
+                        <div class="sound-item daily-item" onclick="triggerSound('daily', 'صوت مايكرويف', '🍽️')">
+                            <span class="sound-item-icon">📻</span>
+                            <span class="sound-item-label">مايكرويف</span>
+                        </div>
+                        <div class="sound-item daily-item" onclick="triggerSound('daily', 'غسالة انتهت', '🧺')">
+                            <span class="sound-item-icon">🧺</span>
+                            <span class="sound-item-label">غسالة</span>
+                        </div>
+                        <div class="sound-item daily-item" onclick="triggerSound('daily', 'طفل يبكي', '👶')">
+                            <span class="sound-item-icon">👶</span>
+                            <span class="sound-item-label">طفل</span>
+                        </div>
+                        <div class="sound-item daily-item" onclick="triggerSound('daily', 'قطة تموء', '🐱')">
+                            <span class="sound-item-icon">🐱</span>
+                            <span class="sound-item-label">قطة</span>
+                        </div>
+                        <div class="sound-item daily-item" onclick="triggerSound('daily', 'سيارة قادمة', '🚗')">
+                            <span class="sound-item-icon">🚗</span>
+                            <span class="sound-item-label">سيارة</span>
+                        </div>
+                        <div class="sound-item daily-item" onclick="triggerSound('daily', 'طرق على الباب', '✊')">
+                            <span class="sound-item-icon">✊</span>
+                            <span class="sound-item-label">طرق</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="section-title">✏️ اكتب نص</h3>
+                <div class="text-input-container">
+                    <input type="text" id="text-input" placeholder="اكتب هنا...">
+                    <button id="send-btn" onclick="sendText()">📤</button>
+                </div>
+                
+                <!-- Speakers Management -->
+                <div class="speakers-section">
+                    <h3 class="section-title" style="margin-top: 0;">👥 المتحدثون المسجلون</h3>
+                    <div class="speakers-list" id="speakers-list"></div>
+                    <div class="add-speaker">
+                        <input type="text" id="new-speaker-name" placeholder="اسم المتحدث للتدريب...">
+                        <button onclick="addSpeaker()">🎓 تدريب</button>
+                    </div>
+                    <p style="color: #888; font-size: 12px; text-align: center; margin-top: 10px;">
+                        💡 اكتب الاسم ثم اضغط "تدريب" وتحدث لتسجيل البصمة الصوتية
+                    </p>
+                </div>
+            </div>
+            
+            <div class="right-panel">
+                <h3 class="section-title" style="text-align: center;">⌚ شاشة الساعة</h3>
+                <div class="watch-frame" id="watch-frame">
+                    <!-- Sound Wave Indicators -->
+                    <div class="sound-waves left" id="waves-left" style="display:none;">
+                        <div class="direction-dot"></div>
+                        <div class="wave-ring"></div>
+                        <div class="wave-ring"></div>
+                        <div class="wave-ring"></div>
+                        <div class="wave-ring"></div>
+                    </div>
+                    <div class="sound-waves right" id="waves-right" style="display:none;">
+                        <div class="direction-dot"></div>
+                        <div class="wave-ring"></div>
+                        <div class="wave-ring"></div>
+                        <div class="wave-ring"></div>
+                        <div class="wave-ring"></div>
+                    </div>
+                    <div class="sound-waves front" id="waves-front" style="display:none;">
+                        <div class="direction-dot"></div>
+                        <div class="wave-ring"></div>
+                        <div class="wave-ring"></div>
+                        <div class="wave-ring"></div>
+                        <div class="wave-ring"></div>
+                    </div>
+                    <div class="sound-waves back" id="waves-back" style="display:none;">
+                        <div class="direction-dot"></div>
+                        <div class="wave-ring"></div>
+                        <div class="wave-ring"></div>
+                        <div class="wave-ring"></div>
+                        <div class="wave-ring"></div>
+                    </div>
+                    
+                    <div class="watch-screen">
+                        <span class="watch-time" id="watch-time">00:00</span>
+                        <span class="watch-speaker" id="watch-speaker"></span>
+                        <span class="watch-icon" id="watch-icon">👋</span>
+                        <p class="watch-text" id="watch-text">مرحباً! 👋</p>
+                        <span class="watch-label" id="watch-label">جاهز</span>
+                        <span class="watch-direction-text" id="watch-dir-text"></span>
+                    </div>
+                </div>
+                
+                <div class="vibration-bar" id="vib-bar">
+                    <span class="vib-dot off"></span>
+                    <span class="vib-dot off"></span>
+                    <span class="vib-dot off"></span>
+                    <span class="vib-dot off"></span>
+                    <span class="vib-dot off"></span>
+                    <span class="vib-dot off"></span>
+                </div>
+                
+                <h3 class="section-title" style="text-align: center;">📝 النص المعروض</h3>
+                <div class="text-display" id="text-display">
+                    <span class="speaker-tag" id="display-speaker"></span>
+                    مرحباً! 👋
+                    <span class="direction-tag" id="display-direction"></span>
+                </div>
+                
+                <button id="clear-btn" onclick="clearWatch()">🔄 مسح</button>
+            </div>
+        </div>
+        
+        <p class="footer">🎓 SenseBand - هاكاثون طويق 2025</p>
+    </div>
+    
+    <!-- Modal for new speaker -->
+    <div class="modal" id="speaker-modal">
+        <div class="modal-content">
+            <h2>👤 صوت غير معروف!</h2>
+            <p style="margin-bottom: 15px; color: #aaa;">هل تريد تسجيل هذا الصوت كمتحدث جديد؟</p>
+            <input type="text" id="modal-speaker-name" placeholder="أدخل اسم المتحدث...">
+            <div class="modal-buttons">
+                <button class="save-btn" onclick="saveSpeaker()">🎓 تدريب وحفظ</button>
+                <button class="skip-btn" onclick="skipSpeaker()">⏭️ تخطي (مجهول)</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ========== State ==========
+        let speakers = JSON.parse(localStorage.getItem('speakers') || '[]');
+        let currentSpeaker = 'مجهول';
+        let currentDirection = 'أمام';
+        let isTrainingMode = false;
+        let trainingName = '';
+        let audioContext = null;
+        let analyser = null;
+        let voiceProfiles = JSON.parse(localStorage.getItem('voiceProfiles') || '{}');
+        let currentVoiceFeatures = null;
+        
+        // ========== Time ==========
+        function updateTime() {
+            const now = new Date();
+            const time = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+            document.getElementById('watch-time').textContent = time;
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+        
+        // ========== Audio Analysis for Voice Recognition ==========
+        async function initAudioAnalysis() {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = audioContext.createAnalyser();
+                analyser.fftSize = 2048;
+                
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const source = audioContext.createMediaStreamSource(stream);
+                source.connect(analyser);
+                
+                return true;
+            } catch (e) {
+                console.log('Audio analysis not available:', e);
+                return false;
+            }
+        }
+        
+        function extractVoiceFeatures() {
+            if (!analyser) return null;
+            
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            analyser.getByteFrequencyData(dataArray);
+            
+            // استخراج خصائص الصوت: متوسط الترددات، القمم، الطاقة
+            let sum = 0;
+            let peaks = [];
+            let energy = 0;
+            
+            for (let i = 0; i < bufferLength; i++) {
+                sum += dataArray[i];
+                energy += dataArray[i] * dataArray[i];
+                if (dataArray[i] > 150) peaks.push(i);
+            }
+            
+            const avgFreq = sum / bufferLength;
+            const peakCount = peaks.length;
+            const avgEnergy = Math.sqrt(energy / bufferLength);
+            
+            // تحديد نطاق الصوت (منخفض، متوسط، مرتفع)
+            const lowFreq = dataArray.slice(0, 100).reduce((a, b) => a + b, 0) / 100;
+            const midFreq = dataArray.slice(100, 400).reduce((a, b) => a + b, 0) / 300;
+            const highFreq = dataArray.slice(400, 800).reduce((a, b) => a + b, 0) / 400;
+            
+            return {
+                avgFreq: Math.round(avgFreq),
+                peakCount,
+                avgEnergy: Math.round(avgEnergy),
+                lowFreq: Math.round(lowFreq),
+                midFreq: Math.round(midFreq),
+                highFreq: Math.round(highFreq)
+            };
+        }
+        
+        function compareVoices(features1, features2) {
+            if (!features1 || !features2) return 0;
+            
+            // حساب التشابه بين صوتين
+            const diff = Math.abs(features1.avgFreq - features2.avgFreq) +
+                        Math.abs(features1.avgEnergy - features2.avgEnergy) * 0.5 +
+                        Math.abs(features1.lowFreq - features2.lowFreq) * 0.3 +
+                        Math.abs(features1.midFreq - features2.midFreq) * 0.3 +
+                        Math.abs(features1.highFreq - features2.highFreq) * 0.2;
+            
+            // تحويل الفرق لنسبة تشابه (0-100)
+            const similarity = Math.max(0, 100 - diff);
+            return similarity;
+        }
+        
+        function identifyVoice(features) {
+            if (!features) return 'مجهول';
+            
+            let bestMatch = null;
+            let bestScore = 0;
+            
+            for (const name in voiceProfiles) {
+                const profile = voiceProfiles[name];
+                const score = compareVoices(features, profile);
+                
+                if (score > bestScore && score > 50) { // عتبة 50% للتعرف
+                    bestScore = score;
+                    bestMatch = name;
+                }
+            }
+            
+            return bestMatch || 'مجهول';
+        }
+        
+        // ========== Speakers Management ==========
+        function renderSpeakers() {
+            const list = document.getElementById('speakers-list');
+            const names = Object.keys(voiceProfiles);
+            
+            if (names.length === 0) {
+                list.innerHTML = '<p style="color: #888; text-align: center; padding: 10px;">لا يوجد متحدثون مسجلون<br><small>اضغط "تدريب صوت جديد" للإضافة</small></p>';
+                return;
+            }
+            list.innerHTML = names.map(name => `
+                <div class="speaker-item">
+                    <span>👤 ${name}</span>
+                    <button onclick="removeSpeaker('${name}')">🗑️</button>
+                </div>
+            `).join('');
+        }
+        
+        function addSpeaker() {
+            const name = document.getElementById('new-speaker-name').value.trim();
+            if (name) {
+                // بدء وضع التدريب
+                isTrainingMode = true;
+                trainingName = name;
+                document.getElementById('new-speaker-name').value = '';
+                
+                // تحديث الحالة
+                document.getElementById('status').textContent = `🎓 تدريب صوت "${name}" - تحدث الآن!`;
+                document.getElementById('status').style.color = '#4CAF50';
+                
+                // بدء الاستماع
+                if (recognition && !isListening) {
+                    recognition.start();
+                }
+            }
+        }
+        
+        function removeSpeaker(name) {
+            delete voiceProfiles[name];
+            localStorage.setItem('voiceProfiles', JSON.stringify(voiceProfiles));
+            renderSpeakers();
+        }
+        
+        function showSpeakerModal() {
+            document.getElementById('speaker-modal').classList.add('show');
+            document.getElementById('modal-speaker-name').focus();
+        }
+        
+        function saveSpeaker() {
+            const name = document.getElementById('modal-speaker-name').value.trim();
+            if (name && currentVoiceFeatures) {
+                voiceProfiles[name] = currentVoiceFeatures;
+                localStorage.setItem('voiceProfiles', JSON.stringify(voiceProfiles));
+                currentSpeaker = name;
+                updateSpeakerDisplay();
+                renderSpeakers();
+            }
+            document.getElementById('speaker-modal').classList.remove('show');
+            document.getElementById('modal-speaker-name').value = '';
+        }
+        
+        function skipSpeaker() {
+            document.getElementById('speaker-modal').classList.remove('show');
+            document.getElementById('modal-speaker-name').value = '';
+        }
+        
+        function identifySpeaker() {
+            // محاكاة التعرف على المتحدث (لأن تحليل الصوت الحقيقي قد يسبب مشاكل مع الميكروفون)
+            if (speakers.length > 0 && Math.random() > 0.3) {
+                const randomSpeaker = speakers[Math.floor(Math.random() * speakers.length)];
+                currentSpeaker = randomSpeaker.name;
+            } else {
+                currentSpeaker = 'مجهول';
+                // عرض نافذة إضافة متحدث جديد أحياناً
+                if (Math.random() > 0.7) {
+                    setTimeout(() => showSpeakerModal(), 1000);
+                }
+            }
+            updateSpeakerDisplay();
+        }
+        
+        function updateSpeakerDisplay() {
+            document.getElementById('current-speaker').textContent = `المتحدث: ${currentSpeaker}`;
+            document.getElementById('watch-speaker').textContent = `👤 ${currentSpeaker}`;
+            document.getElementById('display-speaker').textContent = `👤 ${currentSpeaker}`;
+        }
+        
+        // ========== Direction Simulation ==========
+        let currentSoundType = 'speech';
+        
+        function simulateDirection(soundType = 'speech') {
+            const directions = [
+                { name: 'يمين', pos: 'right' },
+                { name: 'يسار', pos: 'left' },
+                { name: 'أمام', pos: 'front' },
+                { name: 'خلف', pos: 'back' }
+            ];
+            
+            const dir = directions[Math.floor(Math.random() * directions.length)];
+            currentDirection = dir.name;
+            currentSoundType = soundType;
+            
+            // Update direction displays
+            document.getElementById('direction-arrow').textContent = getDirectionArrow(dir.pos);
+            document.getElementById('direction-text').textContent = dir.name;
+            document.getElementById('watch-dir-text').textContent = `📍 ${dir.name}`;
+            document.getElementById('display-direction').textContent = `📍 الاتجاه: ${dir.name}`;
+            
+            // Hide all wave indicators
+            ['left', 'right', 'front', 'back'].forEach(d => {
+                const waves = document.getElementById('waves-' + d);
+                waves.style.display = 'none';
+                waves.className = 'sound-waves ' + d;
+            });
+            
+            // Show waves for current direction
+            const activeWaves = document.getElementById('waves-' + dir.pos);
+            activeWaves.style.display = 'flex';
+            
+            // Add sound type class for color
+            if (soundType === 'danger') {
+                activeWaves.classList.add('danger');
+            } else if (soundType === 'env') {
+                activeWaves.classList.add('env');
+            } else if (soundType === 'daily') {
+                activeWaves.classList.add('daily');
+            }
+        }
+        
+        function getDirectionArrow(pos) {
+            const arrows = {
+                'left': '←',
+                'right': '→',
+                'front': '↑',
+                'back': '↓'
+            };
+            return arrows[pos] || '•';
+        }
+        
+        // ========== Sound Categories ==========
+        function showCategory(category) {
+            // Update tabs
+            document.querySelectorAll('.category-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.sound-grid').forEach(grid => grid.classList.remove('active'));
+            
+            // Activate selected
+            if (category === 'danger') {
+                document.querySelector('.danger-tab').classList.add('active');
+                document.getElementById('danger-sounds').classList.add('active');
+            } else if (category === 'environment') {
+                document.querySelector('.env-tab').classList.add('active');
+                document.getElementById('environment-sounds').classList.add('active');
+            } else if (category === 'daily') {
+                document.querySelector('.daily-tab').classList.add('active');
+                document.getElementById('daily-sounds').classList.add('active');
+            }
+        }
+        
+        function triggerSound(type, text, icon) {
+            simulateDirection(type);
+            
+            let label, isDanger, hapticKey;
+            
+            // تحديد البصمة الاهتزازية بناءً على النص
+            const soundMap = {
+                'إنذار حريق': 'fire', 'حريق': 'fire',
+                'صفارة إسعاف': 'siren', 'إسعاف': 'siren',
+                'صفارة شرطة': 'siren', 'شرطة': 'siren',
+                'صوت انفجار': 'explosion', 'انفجار': 'explosion',
+                'صراخ استغاثة': 'scream', 'صراخ': 'scream',
+                'إنذار سرقة': 'alarm', 'إنذار': 'alarm',
+                'تحطم زجاج': 'glass', 'زجاج': 'glass',
+                'صوت رصاص': 'gunshot', 'رصاص': 'gunshot',
+                'كلب ينبح': 'dog', 'كلب': 'dog',
+                'صوت مطر': 'rain', 'مطر': 'rain',
+                'صوت رعد': 'thunder', 'رعد': 'thunder',
+                'رياح قوية': 'wind', 'رياح': 'wind',
+                'زقزقة عصافير': 'birds', 'عصافير': 'birds',
+                'صوت بحر': 'waves', 'أمواج': 'waves',
+                'حفيف أشجار': 'trees', 'أشجار': 'trees',
+                'صوت حشرات': 'insects', 'حشرات': 'insects',
+                'ضفادع تنقنق': 'frogs', 'ضفادع': 'frogs',
+                'صوت ماء': 'water', 'ماء': 'water',
+                'جرس الباب': 'doorbell', 'باب': 'doorbell',
+                'رنين هاتف': 'phone', 'هاتف': 'phone',
+                'منبه ساعة': 'alarm_clock', 'منبه': 'alarm_clock',
+                'صوت مايكرويف': 'microwave', 'مايكرويف': 'microwave',
+                'غسالة انتهت': 'washer', 'غسالة': 'washer',
+                'طفل يبكي': 'baby', 'طفل': 'baby',
+                'قطة تموء': 'cat', 'قطة': 'cat',
+                'سيارة قادمة': 'car', 'سيارة': 'car',
+                'طرق على الباب': 'knock', 'طرق': 'knock'
+            };
+            
+            hapticKey = soundMap[text] || 'speech';
+            
+            if (type === 'danger') {
+                label = '⚠️ تحذير!';
+                isDanger = true;
+            } else if (type === 'env') {
+                label = '🌳 بيئي';
+                isDanger = false;
+            } else {
+                label = '🏠 يومي';
+                isDanger = false;
+            }
+            
+            setWatch(text, icon, label, isDanger, type);
+            playHapticPattern(hapticKey);
+            
+            document.getElementById('speaker-info').style.display = 'flex';
+            document.getElementById('current-speaker').textContent = 'المصدر: صوت محيط';
+            document.getElementById('watch-speaker').textContent = '🔊 صوت محيط';
+            document.getElementById('display-speaker').textContent = '🔊 صوت محيط';
+        }
+        
+        // ========== Danger Words ==========
+        const dangerWords = ['خطر', 'انتبه', 'حريق', 'مساعدة', 'طوارئ', 'نجدة', 'اهرب'];
+        
+        function checkDanger(text) {
+            return dangerWords.some(word => text.includes(word));
+        }
+        
+        // ========== Watch Display ==========
+        function setWatch(text, icon, label, isDanger = null, soundType = 'speech') {
+            if (isDanger === null) isDanger = checkDanger(text);
+            
+            document.getElementById('watch-text').textContent = text;
+            document.getElementById('watch-icon').textContent = icon;
+            document.getElementById('watch-label').textContent = label;
+            
+            const displayText = document.getElementById('text-display');
+            displayText.innerHTML = `
+                <span class="speaker-tag" id="display-speaker">👤 ${currentSpeaker}</span>
+                ${text}
+                <span class="direction-tag" id="display-direction">📍 الاتجاه: ${currentDirection}</span>
+            `;
+            
+            const watchFrame = document.getElementById('watch-frame');
+            if (isDanger) {
+                watchFrame.classList.add('danger');
+                setVibration(6, 'danger');
+            } else {
+                watchFrame.classList.remove('danger');
+                setVibration(3, soundType);
+            }
+        }
+        
+        function setVibration(level, pattern = 'speech') {
+            const dots = document.querySelectorAll('.vib-dot');
+            
+            // Remove all pattern classes
+            dots.forEach((dot, i) => {
+                dot.classList.remove('off', 'pattern-danger', 'pattern-env', 'pattern-daily', 'pattern-speech');
+                
+                if (i >= level) {
+                    dot.classList.add('off');
+                } else {
+                    dot.classList.add('pattern-' + pattern);
+                }
+            });
+            
+            // Update haptic simulator
+            playHapticPattern(pattern);
+        }
+        
+        // ========== بصمات اهتزاز واقعية لكل صوت ==========
+        const hapticSignatures = {
+            // ═══════════════════════════════════════════════════════════
+            // 🚨 أصوات الخطر - اهتزازات قوية وسريعة تجذب الانتباه فوراً
+            // ═══════════════════════════════════════════════════════════
+            
+            'fire': { 
+                name: '🔥 إنذار حريق', 
+                desc: 'تيار متصاعد متكرر - يحاكي صوت صفارة الحريق المتقطعة',
+                // يبدأ بقوة ثم يخف ثم يعود - مثل صفارة الحريق الحقيقية
+                wave: [0,30,60,90,100,100,90,60,30,0,0,30,60,90,100,100,90,60,30,0],
+                intensity: 95, 
+                motors: [100, 85, 100], 
+                speed: 45,
+                sig: '░▒▓██▓▒░' 
+            },
+            
+            'siren': { 
+                name: '🚑 صفارة إسعاف', 
+                desc: 'موجة صاعدة هابطة مستمرة - تحاكي صوت سيارة الإسعاف',
+                // صعود تدريجي ثم هبوط - مثل "وي-وو وي-وو"
+                wave: [20,35,50,65,80,95,100,95,80,65,50,35,20,35,50,65,80,95,100,95],
+                intensity: 88, 
+                motors: [95, 75, 95], 
+                speed: 70,
+                sig: '░▒▓█▓▒░▒' 
+            },
+            
+            'explosion': { 
+                name: '💥 انفجار', 
+                desc: 'صدمة فورية قصوى ثم ارتداد وتلاشي تدريجي',
+                // ضربة قوية جداً في البداية ثم تتلاشى مع ارتدادات خفيفة
+                wave: [100,100,85,70,55,65,45,35,50,30,20,35,15,10,20,8,5,10,3,0],
+                intensity: 100, 
+                motors: [100, 100, 100], 
+                speed: 25,
+                sig: '██▓▒░▒░░' 
+            },
+            
+            'scream': { 
+                name: '😱 صراخ استغاثة', 
+                desc: 'نبضات حادة غير منتظمة - تحاكي صراخ متقطع',
+                // متقطع وغير منتظم كالصراخ الحقيقي
+                wave: [100,20,0,80,100,0,60,100,30,0,90,0,70,100,0,50,80,0,40,0],
+                intensity: 92, 
+                motors: [100, 60, 100], 
+                speed: 35,
+                sig: '█░░█░█░█' 
+            },
+            
+            'alarm': { 
+                name: '🚨 إنذار سرقة', 
+                desc: 'نبضتان قويتان متكررتان - إنذار كلاسيكي',
+                // beep-beep متكرر
+                wave: [100,100,100,0,0,0,100,100,100,0,0,0,100,100,100,0,0,0,0,0],
+                intensity: 90, 
+                motors: [98, 98, 98], 
+                speed: 55,
+                sig: '███░░░██' 
+            },
+            
+            'glass': { 
+                name: '🪟 تحطم زجاج', 
+                desc: 'صدمة حادة أولية ثم شظايا صغيرة متساقطة',
+                // ضربة قوية ثم ارتدادات صغيرة متتالية كالشظايا
+                wave: [100,75,50,70,40,55,30,45,25,35,20,30,15,25,12,18,8,12,5,8],
+                intensity: 78, 
+                motors: [100, 65, 45], 
+                speed: 30,
+                sig: '█▓▒▓▒▓░░' 
+            },
+            
+            'gunshot': { 
+                name: '🔫 طلقة نارية', 
+                desc: 'ضربة واحدة حادة جداً ثم صمت تام',
+                // BANG! ثم لا شيء - مثل الطلقة الحقيقية
+                wave: [100,100,60,25,8,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+                intensity: 100, 
+                motors: [100, 100, 85], 
+                speed: 20,
+                sig: '██▒░░░░░' 
+            },
+            
+            'dog': { 
+                name: '🐕 نباح كلب شرس', 
+                desc: 'نبحات قوية متكررة بفواصل قصيرة',
+                // "هو! هو! هو!" - 3 نبحات ثم توقف قصير
+                wave: [85,30,0,0,85,30,0,0,85,30,0,0,0,0,85,30,0,0,85,30],
+                intensity: 72, 
+                motors: [82, 45, 82], 
+                speed: 60,
+                sig: '█▒░░█▒░░' 
+            },
+            
+            // ═══════════════════════════════════════════════════════════
+            // 🌳 أصوات بيئية - اهتزازات هادئة وطبيعية
+            // ═══════════════════════════════════════════════════════════
+            
+            'rain': { 
+                name: '🌧️ مطر خفيف', 
+                desc: 'قطرات عشوائية ناعمة - كالمطر على النافذة',
+                // قطرات متفرقة غير منتظمة
+                wave: [12,18,8,22,15,10,25,12,18,20,8,15,22,10,18,14,20,8,16,12],
+                intensity: 22, 
+                motors: [28, 22, 28], 
+                speed: 160,
+                sig: '░░▒░▒░░▒' 
+            },
+            
+            'thunder': { 
+                name: '⛈️ رعد', 
+                desc: 'ضربة قوية مفاجئة ثم دوي مستمر يتلاشى',
+                // صاعقة! ثم رجرجة طويلة تخف تدريجياً
+                wave: [100,100,95,88,92,80,85,70,75,60,65,50,55,40,45,30,35,20,15,8],
+                intensity: 98, 
+                motors: [100, 95, 75], 
+                speed: 35,
+                sig: '███▓▓▒▒░' 
+            },
+            
+            'wind': { 
+                name: '💨 رياح', 
+                desc: 'موجات بطيئة تأتي وتذهب - كالنسيم',
+                // هبات تصعد وتنزل ببطء
+                wave: [8,12,18,28,38,48,55,60,55,48,38,28,18,12,8,15,25,40,50,58],
+                intensity: 32, 
+                motors: [38, 32, 38], 
+                speed: 220,
+                sig: '░░▒▓▓▒░░' 
+            },
+            
+            'birds': { 
+                name: '🐦 زقزقة عصافير', 
+                desc: 'نقرات خفيفة سريعة متفرقة - تغريد',
+                // زق زق... زق - متفرق وخفيف
+                wave: [35,0,0,42,38,0,0,0,30,0,45,40,0,0,0,32,0,0,38,0],
+                intensity: 18, 
+                motors: [22, 15, 22], 
+                speed: 110,
+                sig: '▒░░▓▒░░░' 
+            },
+            
+            'waves': { 
+                name: '🌊 أمواج البحر', 
+                desc: 'صعود بطيء تدريجي ثم انكسار وتراجع',
+                // موجة تتكون... تعلو... تنكسر... تتراجع
+                wave: [5,8,12,18,28,40,55,72,85,95,100,90,70,50,35,22,12,8,5,3],
+                intensity: 42, 
+                motors: [48, 42, 48], 
+                speed: 280,
+                sig: '░░▒▓██▓░' 
+            },
+            
+            'trees': { 
+                name: '🌲 حفيف أشجار', 
+                desc: 'همسات خفيفة عشوائية - أوراق تتمايل',
+                // خشخشة ناعمة غير منتظمة
+                wave: [6,12,8,15,10,18,6,14,12,8,16,10,14,6,12,18,8,14,10,16],
+                intensity: 15, 
+                motors: [18, 15, 18], 
+                speed: 190,
+                sig: '░░░▒░▒░░' 
+            },
+            
+            'insects': { 
+                name: '🦗 صوت حشرات', 
+                desc: 'طنين مستمر رتيب - صراصير الليل',
+                // zzzzz مستمر ثابت تقريباً
+                wave: [18,20,19,21,18,20,19,21,18,20,19,21,18,20,19,21,18,20,19,21],
+                intensity: 12, 
+                motors: [15, 12, 15], 
+                speed: 90,
+                sig: '▒▒▒▒▒▒▒▒' 
+            },
+            
+            'frogs': { 
+                name: '🐸 نقيق ضفادع', 
+                desc: 'نقرات إيقاعية منتظمة - كُرُونك كُرُونك',
+                // نق... نق... نق - إيقاعي
+                wave: [55,25,0,0,55,25,0,0,0,55,25,0,0,55,25,0,0,0,55,25],
+                intensity: 28, 
+                motors: [32, 25, 32], 
+                speed: 140,
+                sig: '▓▒░░▓▒░░' 
+            },
+            
+            'water': { 
+                name: '💧 ماء جاري', 
+                desc: 'تدفق ناعم مستمر - خرير الماء',
+                // جريان ناعم متموج
+                wave: [22,28,25,32,28,35,30,28,32,25,30,28,35,25,32,28,25,30,28,32],
+                intensity: 25, 
+                motors: [30, 25, 30], 
+                speed: 150,
+                sig: '▒▓▒▓▒▓▒▓' 
+            },
+            
+            // ═══════════════════════════════════════════════════════════
+            // 🏠 أصوات يومية - تنبيهات واضحة ومميزة
+            // ═══════════════════════════════════════════════════════════
+            
+            'doorbell': { 
+                name: '🚪 جرس الباب', 
+                desc: 'دينغ دونغ - رنتان واضحتان',
+                // ding... dong (نغمة عالية ثم منخفضة)
+                wave: [0,50,85,100,85,50,20,5,0,0,0,35,70,90,80,60,35,15,5,0],
+                intensity: 62, 
+                motors: [72, 55, 72], 
+                speed: 90,
+                sig: '░▓█▓░░▒█' 
+            },
+            
+            'phone': { 
+                name: '📱 رنين هاتف', 
+                desc: 'اهتزاز نبضي قصير متكرر - كالهاتف الحقيقي',
+                // bzzz bzzz... bzzz bzzz
+                wave: [75,80,75,0,0,0,0,75,80,75,0,0,0,0,75,80,75,0,0,0],
+                intensity: 58, 
+                motors: [68, 58, 68], 
+                speed: 85,
+                sig: '▓█▓░░░▓█' 
+            },
+            
+            'alarm_clock': { 
+                name: '⏰ منبه', 
+                desc: 'صفير سريع مزعج متكرر - استيقظ!',
+                // beep beep beep beep سريع جداً
+                wave: [80,0,80,0,80,0,80,0,0,0,80,0,80,0,80,0,80,0,0,0],
+                intensity: 70, 
+                motors: [78, 65, 78], 
+                speed: 50,
+                sig: '█░█░█░█░' 
+            },
+            
+            'microwave': { 
+                name: '📻 مايكرويف', 
+                desc: 'ثلاث نبضات قصيرة - الطعام جاهز!',
+                // beep beep beep ثم صمت
+                wave: [70,40,0,0,70,40,0,0,70,40,0,0,0,0,0,0,0,0,0,0],
+                intensity: 48, 
+                motors: [55, 48, 55], 
+                speed: 100,
+                sig: '▓▒░░▓▒░░' 
+            },
+            
+            'washer': { 
+                name: '🧺 الغسالة انتهت', 
+                desc: 'لحن موسيقي قصير صاعد - تم!',
+                // نغمة موسيقية صاعدة
+                wave: [40,50,0,55,65,0,70,80,0,85,95,100,90,70,50,30,15,5,0,0],
+                intensity: 52, 
+                motors: [58, 52, 58], 
+                speed: 120,
+                sig: '▒▓░▓█░█▓' 
+            },
+            
+            'baby': { 
+                name: '👶 بكاء طفل', 
+                desc: 'موجات صاعدة متكررة عاجلة - طفل يبكي!',
+                // واااا... واااا... (صعود وهبوط)
+                wave: [15,35,55,75,90,100,90,70,45,20,15,35,55,75,90,100,90,70,45,20],
+                intensity: 75, 
+                motors: [80, 70, 80], 
+                speed: 75,
+                sig: '░▒▓█▓▒░▒' 
+            },
+            
+            'cat': { 
+                name: '🐱 مواء قطة', 
+                desc: 'موجة صاعدة طويلة - مياااو',
+                // meeeoooow - صعود بطيء ثم هبوط
+                wave: [10,20,35,50,65,78,88,95,100,95,85,70,55,40,25,15,8,4,2,0],
+                intensity: 38, 
+                motors: [42, 38, 42], 
+                speed: 130,
+                sig: '░▒▓██▓▒░' 
+            },
+            
+            'car': { 
+                name: '🚗 سيارة قادمة', 
+                desc: 'صوت يقترب ثم يبتعد - دوبلر',
+                // صوت يكبر... قمة... يصغر
+                wave: [3,8,15,25,40,55,72,88,100,100,88,72,55,40,25,15,8,3,0,0],
+                intensity: 55, 
+                motors: [62, 55, 62], 
+                speed: 110,
+                sig: '░░▒▓██▓▒' 
+            },
+            
+            'knock': { 
+                name: '✊ طرق على الباب', 
+                desc: 'ثلاث ضربات قوية - تك تك تك',
+                // knock... knock... knock
+                wave: [100,50,10,0,0,100,50,10,0,0,100,50,10,0,0,0,0,0,0,0],
+                intensity: 68, 
+                motors: [85, 55, 85], 
+                speed: 65,
+                sig: '█▒░░█▒░░' 
+            },
+            
+            // ═══════════════════════════════════════════════════════════
+            // 🎤 الكلام البشري
+            // ═══════════════════════════════════════════════════════════
+            
+            'speech': { 
+                name: '🎤 كلام', 
+                desc: 'موجات كلام طبيعية - شخص يتحدث',
+                // موجات متغيرة كإيقاع الكلام
+                wave: [15,32,48,42,55,38,62,45,55,35,58,42,48,32,55,45,38,52,35,48],
+                intensity: 42, 
+                motors: [48, 42, 48], 
+                speed: 95,
+                sig: '░▓▒▓▒▓▒▓' 
+            }
+        };
+        
+        let hapticAnimationId = null;
+        let currentHapticPattern = null;
+        
+        function playHapticPattern(soundName) {
+            // البحث عن البصمة المناسبة
+            let pattern = hapticSignatures[soundName] || hapticSignatures['speech'];
+            currentHapticPattern = pattern;
+            
+            // تحديث العرض
+            const waveform = document.getElementById('waveform');
+            const bars = waveform.querySelectorAll('.waveform-bar');
+            const intensityFill = document.getElementById('intensity-fill');
+            const intensityValue = document.getElementById('intensity-value');
+            const patternIcon = document.getElementById('pattern-icon');
+            const patternName = document.getElementById('pattern-name');
+            const patternDesc = document.getElementById('pattern-desc');
+            const patternSig = document.getElementById('pattern-sig');
+            
+            // تحديث المعلومات
+            patternIcon.textContent = pattern.name.split(' ')[0];
+            patternName.textContent = pattern.name;
+            patternName.style.color = pattern.intensity > 70 ? '#ff4444' : pattern.intensity > 40 ? '#FF7300' : '#4CAF50';
+            patternDesc.textContent = pattern.desc;
+            patternSig.textContent = 'SIG: ' + pattern.sig;
+            
+            // تحديث الشدة
+            intensityFill.style.width = pattern.intensity + '%';
+            intensityValue.textContent = pattern.intensity + '%';
+            
+            // تحديث لون الموجة
+            waveform.className = 'waveform-container';
+            if (pattern.intensity > 70) waveform.classList.add('danger');
+            else if (pattern.intensity > 40) waveform.classList.add('daily');
+            else waveform.classList.add('env');
+            
+            // تحديث المحركات
+            for (let i = 1; i <= 3; i++) {
+                const motor = document.getElementById('motor' + i);
+                const motorPower = document.getElementById('motor' + i + '-power');
+                motor.classList.add('active');
+                motorPower.textContent = pattern.motors[i-1] + '%';
+            }
+            
+            // تشغيل حركة الموجة
+            if (hapticAnimationId) cancelAnimationFrame(hapticAnimationId);
+            let offset = 0;
+            
+            function animateWave() {
+                bars.forEach((bar, i) => {
+                    const idx = (i + offset) % pattern.wave.length;
+                    const height = pattern.wave[idx] * 0.7 + 5;
+                    bar.style.height = height + 'px';
+                });
+                offset++;
+                hapticAnimationId = setTimeout(() => requestAnimationFrame(animateWave), pattern.speed);
+            }
+            animateWave();
+            
+            // اهتزاز حقيقي للجهاز إذا متاح
+            if (navigator.vibrate) {
+                const vibPattern = generateVibrationPattern(pattern);
+                navigator.vibrate(vibPattern);
+            }
+        }
+        
+        function generateVibrationPattern(pattern) {
+            // تحويل البصمة لنمط اهتزاز حقيقي
+            const vibArray = [];
+            const baseTime = 50;
+            
+            for (let i = 0; i < pattern.wave.length; i++) {
+                const intensity = pattern.wave[i];
+                if (intensity > 30) {
+                    vibArray.push(baseTime * (intensity / 100));
+                } else {
+                    vibArray.push(0);
+                }
+                vibArray.push(baseTime);
+            }
+            return vibArray;
+        }
+        
+        function resetHapticSimulator() {
+            if (hapticAnimationId) {
+                clearTimeout(hapticAnimationId);
+                hapticAnimationId = null;
+            }
+            
+            const bars = document.querySelectorAll('.waveform-bar');
+            bars.forEach(bar => bar.style.height = '5px');
+            
+            document.getElementById('intensity-fill').style.width = '0%';
+            document.getElementById('intensity-value').textContent = '0%';
+            document.getElementById('pattern-icon').textContent = '🔇';
+            document.getElementById('pattern-name').textContent = 'في الانتظار';
+            document.getElementById('pattern-name').style.color = '#888';
+            document.getElementById('pattern-desc').textContent = 'لا يوجد صوت حالياً';
+            document.getElementById('pattern-sig').textContent = 'SIG: ░░░░░░░░';
+            
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById('motor' + i).classList.remove('active');
+                document.getElementById('motor' + i + '-power').textContent = '0%';
+            }
+            
+            if (navigator.vibrate) navigator.vibrate(0);
+        }
+        
+        function clearWatch() {
+            currentSpeaker = 'مجهول';
+            currentDirection = 'أمام';
+            document.getElementById('watch-speaker').textContent = '';
+            document.getElementById('watch-dir-text').textContent = '';
+            document.getElementById('speaker-info').style.display = 'none';
+            
+            // Hide all wave indicators
+            ['left', 'right', 'front', 'back'].forEach(d => {
+                const waves = document.getElementById('waves-' + d);
+                if (waves) {
+                    waves.style.display = 'none';
+                    waves.className = 'sound-waves ' + d;
+                }
+            });
+            
+            setWatch('مرحباً! 👋', '👋', 'جاهز', false, 'speech');
+            setVibration(1, 'speech');
+            
+            // Reset haptic simulator
+            resetHapticSimulator();
+        }
+        
+        function sendText() {
+            const text = document.getElementById('text-input').value.trim();
+            if (text) {
+                const isDanger = checkDanger(text);
+                simulateDirection(isDanger ? 'danger' : 'speech');
+                setWatch(text, isDanger ? '⚠️' : '💬', isDanger ? 'تحذير!' : 'رسالة', isDanger, isDanger ? 'danger' : 'speech');
+                playHapticPattern(isDanger ? 'alarm' : 'speech');
+                document.getElementById('text-input').value = '';
+            }
+        }
+        
+        document.getElementById('text-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendText();
+        });
+        
+        // ========== Speech Recognition ==========
+        const micBtn = document.getElementById('mic-btn');
+        const status = document.getElementById('status');
+        let recognition = null;
+        let isListening = false;
+        
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.lang = 'ar-SA';
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            
+            recognition.onstart = () => {
+                isListening = true;
+                micBtn.classList.add('recording');
+                micBtn.textContent = '🔴';
+                status.textContent = '🎙️ تحدث الآن...';
+                status.style.color = '#FF7300';
+                
+                // محاكاة الاتجاه والمتحدث
+                simulateDirection();
+                identifySpeaker();
+                document.getElementById('speaker-info').style.display = 'flex';
+            };
+            
+            recognition.onresult = (event) => {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                
+                const isDanger = checkDanger(transcript);
+                setWatch(transcript, isDanger ? '⚠️' : '🎤', isDanger ? 'تحذير!' : 'صوت', isDanger);
+                
+                if (event.results[event.results.length - 1].isFinal) {
+                    status.textContent = '✅ تم!';
+                    status.style.color = '#4CAF50';
+                }
+            };
+            
+            recognition.onend = () => {
+                isListening = false;
+                micBtn.classList.remove('recording');
+                micBtn.textContent = '🎤';
+                setTimeout(() => {
+                    status.textContent = 'اضغط للتحدث';
+                    status.style.color = '#aaa';
+                }, 2000);
+            };
+            
+            recognition.onerror = (e) => {
+                console.error('Speech Error:', e);
+                status.textContent = '❌ خطأ: ' + e.error;
+                status.style.color = '#ff4444';
+                isListening = false;
+                micBtn.classList.remove('recording');
+                micBtn.textContent = '🎤';
+            };
+            
+            micBtn.onclick = () => {
+                if (isListening) recognition.stop();
+                else recognition.start();
+            };
+        } else {
+            status.textContent = '❌ المتصفح لا يدعم التعرف على الصوت.';
+            micBtn.disabled = true;
+        }
+        
+        // ========== Init ==========
+        if (window.location.protocol === 'file:') {
+            alert('⚠️ تنبيه: خدمة تحويل الصوت لا تعمل عند فتح الملف مباشرة.\nيجب تشغيل الموقع عبر "سيرفر محلي" (Localhost).\n\nسيقوم المساعد الذكي بتشغيله لك الآن.');
+        }
+        renderSpeakers();
+    </script>
+</body>
+</html>
